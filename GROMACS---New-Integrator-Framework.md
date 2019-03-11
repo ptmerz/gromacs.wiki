@@ -8,7 +8,7 @@ WIP draft of a new integrator framework. Main design goals include
   - Task parallelism: Although not first priority, we want to have a design which can be extended to allow for task parallelism.
 
 The current design includes:
-  - An interface for integrator elements (any object being part of the integration process), requiring to provide a callback (function pointer) to a setup function (to be ran once before the integration loop), a run function (to be ran multiple times during the integration), and a teardown function (to be ran once at the end of the integration). Elements can chose to retun nullptr if no callback is needed for one or more of these call points.
+  - An interface for integrator elements (any object being part of the integration process), requiring to provide a callback (function pointer) to a setup function (to be ran once before the integration loop), a run function (to be ran multiple times during the integration), and a teardown function (to be ran once at the end of the integration). Elements can chose to return nullptr if no callback is needed for one or more of these call points.
   - Currently, the elements can capture "global data" (i.e., data currently in the scope of the runner or the integrator) at build time via their constructors, which can require any number of pointers to such data. The setup / run / teardown functions are required to be argument-less. This capturing of global data should gradually disappear as elements are developed further and data is localized.
   - Loop elements own any number of elements, and call their run functions repeatedly (a prescribed number of times, or until a stop condition is met).
   - Loop elements are integrator elements themselves, allowing loops to be nested.

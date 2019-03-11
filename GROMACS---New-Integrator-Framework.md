@@ -84,6 +84,8 @@ The following list contains the uploaded commits - it can be easier to understan
 
   To ensure that following changes do not introduce bugs, we compare the position, velocity, force and energy output of NVE systems (Argon, water) with both md and md-vv using do_md() and do_simple_md().
 
+  **TODO:** Do we need additional systems? What should the tolerances be? For now, copied tolerances from rerun test.
+
 * **Remove unnecessary functionality from do_simple_md()** [a193e7e](https://github.com/ptmerz/gromacs/commit/a193e7e77585a4ebdee657387990d673f180e046)
 
   Stripped away functionality we are not going to support in a first approach - essentially everything except NVE using leap-frog and velocity verlet.
@@ -158,6 +160,7 @@ The following list contains the uploaded commits - it can be easier to understan
   The IntegratorLoop owns any number of elements, and calls their setup, run, and teardown callbacks. It is an integrator element itself, so it can be nested.
   The SimpleIntegrator owns the outermost loop and runs it, and does some setup and teardown work.
   The integrator builder does now create an integrator equivalent to `do_simple_md`, if the feature switch hack is activated.
+  The equivalence test is now automatically testing the new code path instead of `do_simple_md`.
 
 ## Data at a quasi-global level
 This lists data that is currently global to the elements (local at runner or integrator level). As the integrator is owned by the runner, and the elements are owned by the integrator, the risk of dependencies on out-of-scope data is somewhat reduced. We should still try to localize at least some of this data.

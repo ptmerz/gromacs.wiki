@@ -237,3 +237,6 @@ The need for that shared state among many elements should be reduced by the new 
     t_vcm                          *vcm_;  // compute globals, but used in setup
 ```
 `enerd`, `eKinData`, `mu_tot` and the virials should probably be owned by the energy element.
+
+## Notes
+* The step manager is currently within the innermost loop, but the absolute last element to be called. We have to be careful if the outer loop is using other elements. Maybe the right place to call the step manager would be by the integrator loop, on every loop pass but the last (because then, it would be called by the calling loop). To think about further...

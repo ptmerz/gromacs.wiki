@@ -162,6 +162,8 @@ The following list contains the uploaded commits - it can be easier to understan
   The integrator builder does now create an integrator equivalent to `do_simple_md`, if the feature switch hack is activated.
   The equivalence test is now automatically testing the new code path instead of `do_simple_md`.
 
+  The built integrator consists of an outer loop, including the neighbor search signaller and the domain decomposition element, and an inner loop containing all other elements. The inner loop is ran `nstlist` times before returning to the outer loop, thereby showing a simple example of a multi-stage integrator.
+
 ## Data at a quasi-global level
 This lists data that is currently global to the elements (local at runner or integrator level). As the integrator is owned by the runner, and the elements are owned by the integrator, the risk of dependencies on out-of-scope data is somewhat reduced. We should still try to localize at least some of this data.
 

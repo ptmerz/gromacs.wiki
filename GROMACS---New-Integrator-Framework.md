@@ -156,13 +156,20 @@ The following list contains the uploaded commits - it can be easier to understan
 
 * **Introduce IntegratorLoop element, build simple integrator using elements** [eb817bf](https://github.com/ptmerz/gromacs/commit/eb817bfa6b1af8c1f414c35a154c75ef9788cc26)
 
-
   The IntegratorLoop owns any number of elements, and calls their setup, run, and teardown callbacks. It is an integrator element itself, so it can be nested.
   The SimpleIntegrator owns the outermost loop and runs it, and does some setup and teardown work.
   The integrator builder does now create an integrator equivalent to `do_simple_md`, if the feature switch hack is activated.
   The equivalence test is now automatically testing the new code path instead of `do_simple_md`.
 
   The built integrator consists of an outer loop, including the neighbor search signaller and the domain decomposition element, and an inner loop containing all other elements. The inner loop is ran `nstlist` times before returning to the outer loop, thereby showing a simple example of a multi-stage integrator.
+
+* **Remove simple_md()** [15bdb0e](https://github.com/ptmerz/gromacs/commit/15bdb0e0ec7443506f507327062316916bbd43ee)
+
+Could be squashed into previous commit
+
+* **Have force elements use array ref instead of pointers** [52be8b8](https://github.com/ptmerz/gromacs/commit/52be8b888f19b84b2d0c28a925e3c34316e1b908)
+
+Could be squashed into commit 8f00e30
 
 ## Data at a quasi-global level
 This lists data that is currently global to the elements (local at runner or integrator level). As the integrator is owned by the runner, and the elements are owned by the integrator, the risk of dependencies on out-of-scope data is somewhat reduced. We should still try to localize at least some of this data.

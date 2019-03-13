@@ -165,11 +165,15 @@ The following list contains the uploaded commits - it can be easier to understan
 
 * **Remove simple_md()** [15bdb0e](https://github.com/ptmerz/gromacs/commit/15bdb0e0ec7443506f507327062316916bbd43ee)
 
-Could be squashed into previous commit
+  Could be squashed into previous commit
 
 * **Have force elements use array ref instead of pointers** [52be8b8](https://github.com/ptmerz/gromacs/commit/52be8b888f19b84b2d0c28a925e3c34316e1b908)
 
-Could be squashed into commit 8f00e30
+  Could be squashed into commit 8f00e30
+
+* **Replaced dependence on t_state by MicroState** [2923203](https://github.com/gromacs/gromacs/commit/292320359d9746e01508f59acaba4b3bddcc8432)
+
+  First step towards cleaning up the state: The local state is now owned by MicroState, and elements needing access have a shared pointer to access it. Position, velocity and forces are accessed via accessors, but several elements still rely on the legacy t_state.
 
 ## Data at a quasi-global level
 This lists data that is currently global to the elements (local at runner or integrator level). As the integrator is owned by the runner, and the elements are owned by the integrator, the risk of dependencies on out-of-scope data is somewhat reduced. We should still try to localize at least some of this data.

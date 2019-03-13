@@ -173,7 +173,7 @@ The following list contains the uploaded commits - it can be easier to understan
 
 ### Improve data management
 
-* **Replaced dependence on t_state by MicroState** [2923203](https://github.com/gromacs/gromacs/commit/292320359d9746e01508f59acaba4b3bddcc8432)
+* **Replaced dependence on t_state by MicroState** [c7c9534](https://github.com/gromacs/gromacs/commit/c7c9534e5e3573e08add8fc9a4980fc3724b7de5)
 
   First step towards cleaning up the state: The local state is now owned by MicroState, and elements needing access have a shared pointer to access it. Position, velocity and forces are accessed via accessors, but several elements still rely on the legacy t_state.
 

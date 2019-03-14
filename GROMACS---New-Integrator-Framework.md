@@ -171,6 +171,33 @@ The following list contains the uploaded commits - it can be easier to understan
 
   Could be squashed into commit 8f00e30
 
+* **MicroState is not based on t_state anymore** [bfddf6f](https://github.com/gromacs/gromacs/commit/bfddf6f6d1dc2675791f7422606a06fc71fb4722)
+
+  MicroState now owns the vectors for position, velocity and forces directly. t_state* is only used in communication with the domain decomposition element (and, temporarily, the shellfc element - changing this element is not a priority, maybe we should turn if off for now).
+
+  Looking at the current state, the question arises whether the domain decomposition element should actually be the same entity as the MicroState - to discuss further.
+
+* **Remove dependence of compute_globals() on t_state** [c18c02a](https://github.com/gromacs/gromacs/commit/c18c02ac799dbf9f85e6c088b556558247174151)
+
+  compute_globals(...) and checkNumberOfBondedInteractions(...) do not depend on the full t_state pointer anymore, but explicitly on the parts necessary for their respective computations. This also allows the respective element to interact with MicroState via its interfaces, instead of relying on the legacy state.
+
+* **Remove dependence of energy element on state** [9a32c82](https://github.com/gromacs/gromacs/commit/9a32c8224f76e78713fa2456759762445f6fce7b)
+
+  The dependency on the legacy state object is only needed for free energy calculations, and different thermostatting and barostatting schemes, which we don't support for now. We still need access to the box, so there is still a dependence on the new MicroState.
+
+* **Introduced box and natoms getter in MicroState** [167bd25](https://github.com/gromacs/gromacs/commit/167bd2501de2957ceab5f5fee89170d442b1c70f)
+
+  Access to these no longer requires to access to the legacy t_state.
+
+* **Make finish_update() use position and box** [5502608](https://github.com/gromacs/gromacs/commit/5502608728e6f9ae733309ba022216fc499eab54)
+
+  This commit changes finish_update() to explicitly use the position vector and box matrix instead of a pointer to a t_state object. This requires to change the respective function calls in do_md() as well.
+
+* **Make constraining elements use MicroState interfaces** [6b0126c](https://github.com/gromacs/gromacs/commit/6b0126c0c06fe1d88697831c2f0d0c8e58e4ca65)
+
+  The constraining elements were relying on the legacy t_state as input. This commit changes this to accessing the parts of the MicroState explicitly. Note that this required a change to do_constrain_first, which causes an additional function call for the current do_md - since it's only called once, I'm not worried about any performance issues.
+
+
 ### Improve data management
 
 * **Replaced dependence on t_state by MicroState** [c7c9534](https://github.com/gromacs/gromacs/commit/c7c9534e5e3573e08add8fc9a4980fc3724b7de5)

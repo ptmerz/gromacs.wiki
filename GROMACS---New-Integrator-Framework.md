@@ -72,6 +72,8 @@ The following list contains the uploaded commits - it can be easier to understan
 
   I didn't too much like that `Integrator` was taken, but we need to keep the legacy integrators around for a while - here's a possible solution.
 
+  _Update Feb 12:_ New namespaces are not desirable - will change this to renaming `Integrator` to `LegacyIntegrator`.
+
 * **Created Integrator base class, derived legacy integrator** [48951d2](https://github.com/ptmerz/gromacs/commit/48951d2d2f42fc946735fe2f09b6214fdbe55cc9)
 
   In view of a builder introduced later on, Integrator is now an interface, the legacy integrator implements it.

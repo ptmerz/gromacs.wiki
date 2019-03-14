@@ -171,6 +171,8 @@ The following list contains the uploaded commits - it can be easier to understan
 
   Could be squashed into commit 8f00e30
 
+### Improve data management
+
 * **Replaced dependence on t_state by MicroState** [c7c9534](https://github.com/gromacs/gromacs/commit/c7c9534e5e3573e08add8fc9a4980fc3724b7de5)
 
   First step towards cleaning up the state: The local state is now owned by MicroState, and elements needing access have a shared pointer to access it. Position, velocity and forces are accessed via accessors, but several elements still rely on the legacy t_state.
@@ -200,13 +202,6 @@ The following list contains the uploaded commits - it can be easier to understan
   MicroState now owns the vectors for position, velocity and forces directly. t_state* is only used in communication with the domain decomposition element (and, temporarily, the shellfc element - changing this element is not a priority, maybe we should turn if off for now).
 
   Looking at the current state, the question arises whether the domain decomposition element should actually be the same entity as the MicroState - to discuss further.
-
-
-### Improve data management
-
-* **Replaced dependence on t_state by MicroState** [c7c9534](https://github.com/gromacs/gromacs/commit/c7c9534e5e3573e08add8fc9a4980fc3724b7de5)
-
-  First step towards cleaning up the state: The local state is now owned by MicroState, and elements needing access have a shared pointer to access it. Position, velocity and forces are accessed via accessors, but several elements still rely on the legacy t_state.
 
 ## Data at a quasi-global level
 This lists data that is currently global to the elements (local at runner or integrator level). As the integrator is owned by the runner, and the elements are owned by the integrator, the risk of dependencies on out-of-scope data is somewhat reduced. We should still try to localize at least some of this data.

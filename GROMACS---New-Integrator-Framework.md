@@ -226,7 +226,6 @@ This lists data that is currently global to the elements (local at runner or int
 ```
     const MDLogger                     &mdlog;  // compute_globals, domdec
     t_fcdata                           *fcd;  // energy, forces
-    t_state                            *state_global;  // domdec, MicroState
     t_nrnb                             *nrnb;  // compute_globals, domdec, forces    
     t_forcerec                         *fr;  // compute_globals, domdec, forces
     gmx_walltime_accounting            *walltime_accounting;  // setup and teardown of integrator
@@ -234,6 +233,7 @@ This lists data that is currently global to the elements (local at runner or int
 
 #### Single element:
 ```
+    t_state                            *state_global;  // MicroState, shared with domdec via interface
     int                                 nfile;  // trajectory writer
     const t_filenm                     *fnm;  // trajectory writer
     const gmx_output_env_t             *oenv;  // trajectory writer
@@ -255,12 +255,6 @@ This lists data that is currently global to the elements (local at runner or int
 ```
 
 ### Integrator-level data
-
-#### Shared between many or most elements:
-```
-    t_state                        *localState_;
-```
-The need for that shared state among many elements should be reduced by the new state approach.
 
 #### Shared between few elements:
 ```

@@ -156,7 +156,7 @@ The following list contains the uploaded commits - it can be easier to understan
 
   The builder will allow us to either use the legacy code-path, if feature switch not activated, or the new code path.
 
-* **Introduce IntegratorLoop element, build simple integrator using elements** [eb817bf](https://github.com/ptmerz/gromacs/commit/eb817bfa6b1af8c1f414c35a154c75ef9788cc26)
+* **Introduce IntegratorLoop element, build simple integrator using elements** [1561b19](https://github.com/ptmerz/gromacs/commit/1561b190b4e6d00912fe54275441a1762bcd9ae8)
 
   The IntegratorLoop owns any number of elements, and calls their setup, run, and teardown callbacks. It is an integrator element itself, so it can be nested.
   The SimpleIntegrator owns the outermost loop and runs it, and does some setup and teardown work.
@@ -165,45 +165,62 @@ The following list contains the uploaded commits - it can be easier to understan
 
   The built integrator consists of an outer loop, including the neighbor search signaller and the domain decomposition element, and an inner loop containing all other elements. The inner loop is ran `nstlist` times before returning to the outer loop, thereby showing a simple example of a multi-stage integrator.
 
-* **Remove simple_md()** [15bdb0e](https://github.com/ptmerz/gromacs/commit/15bdb0e0ec7443506f507327062316916bbd43ee)
+* **Remove simple_md()** [902f367](https://github.com/ptmerz/gromacs/commit/902f3671c45c88c9f6e517d27b930c9dc32a85cb)
 
   Could be squashed into previous commit
 
-* **Have force elements use array ref instead of pointers** [52be8b8](https://github.com/ptmerz/gromacs/commit/52be8b888f19b84b2d0c28a925e3c34316e1b908)
+* **Have force elements use array ref instead of pointers** [0e34a97](https://github.com/ptmerz/gromacs/commit/0e34a9769354eb9abd0fe49bd119cd81ae12089d)
 
   Could be squashed into commit 8f00e30
 
 ### Improve data management
 
-* **Replaced dependence on t_state by MicroState** [c7c9534](https://github.com/gromacs/gromacs/commit/c7c9534e5e3573e08add8fc9a4980fc3724b7de5)
+* **Replaced dependence on t_state by MicroState** [f7b000d](https://github.com/ptmerz/gromacs/commit/f7b000d85de4e20d087fb064d1cb1b5e48f56847)
 
   First step towards cleaning up the state: The local state is now owned by MicroState, and elements needing access have a shared pointer to access it. Position, velocity and forces are accessed via accessors, but several elements still rely on the legacy t_state.
 
-* **Make constraining elements use MicroState interfaces** [6b0126c](https://github.com/gromacs/gromacs/commit/6b0126c0c06fe1d88697831c2f0d0c8e58e4ca65)
+* **Make constraining elements use MicroState interfaces** [8e15ebe](https://github.com/ptmerz/gromacs/commit/8e15ebe0e68bf4f60e2858d9186f16e9cda6e22b)
 
   The constraining elements were relying on the legacy t_state as input. This commit changes this to accessing the parts of the MicroState explicitly. Note that this required a change to do_constrain_first, which causes an additional function call for the current do_md - since it's only called once, I'm not worried about any performance issues.
 
-* **Make finish_update() use position and box** [5502608](https://github.com/gromacs/gromacs/commit/5502608728e6f9ae733309ba022216fc499eab54)
+* **Make finish_update() use position and box** [567b6ab](https://github.com/ptmerz/gromacs/commit/567b6ab886617479ac8dc909e7b25fb590926498)
 
   This commit changes finish_update() to explicitly use the position vector and box matrix instead of a pointer to a t_state object. This requires to change the respective function calls in do_md() as well.
 
-* **Introduced box and natoms getter in MicroState** [167bd25](https://github.com/gromacs/gromacs/commit/167bd2501de2957ceab5f5fee89170d442b1c70f)
+* **Introduced box and natoms getter in MicroState** [9fc26b7](https://github.com/ptmerz/gromacs/commit/9fc26b7e794a718d67677acd177f1a12c12e1a48)
 
   Access to these no longer requires to access to the legacy t_state.
 
-* **Remove dependence of energy element on state** [9a32c82](https://github.com/gromacs/gromacs/commit/9a32c8224f76e78713fa2456759762445f6fce7b)
+* **Remove dependence of energy element on state** [23f26f2](https://github.com/ptmerz/gromacs/commit/23f26f222e1f62b9039fc152999e19b3980f5850)
 
   The dependency on the legacy state object is only needed for free energy calculations, and different thermostatting and barostatting schemes, which we don't support for now. We still need access to the box, so there is still a dependence on the new MicroState.
 
-* **Remove dependence of compute_globals() on t_state** [c18c02a](https://github.com/gromacs/gromacs/commit/c18c02ac799dbf9f85e6c088b556558247174151)
+* **Remove dependence of compute_globals() on t_state** [b9c0f84](https://github.com/ptmerz/gromacs/commit/b9c0f847d67137215c50f35df7f81b9478a87539)
 
   compute_globals(...) and checkNumberOfBondedInteractions(...) do not depend on the full t_state pointer anymore, but explicitly on the parts necessary for their respective computations. This also allows the respective element to interact with MicroState via its interfaces, instead of relying on the legacy state.
 
-* **MicroState is not based on t_state anymore** [bfddf6f](https://github.com/gromacs/gromacs/commit/bfddf6f6d1dc2675791f7422606a06fc71fb4722)
+* **MicroState is not based on t_state anymore** [3ac87d8](https://github.com/ptmerz/gromacs/commit/3ac87d848098fb8e42d370f582b211236ffb99ca)
 
   MicroState now owns the vectors for position, velocity and forces directly. t_state* is only used in communication with the domain decomposition element (and, temporarily, the shellfc element - changing this element is not a priority, maybe we should turn if off for now).
 
   Looking at the current state, the question arises whether the domain decomposition element should actually be the same entity as the MicroState - to discuss further.
+
+* **Replaced dependence on Update object by xprime in finish_update** [70a06ce](https://github.com/ptmerz/gromacs/commit/70a06ce3e22a6e64995713c37dcf9a24d15d81c0)
+
+  As we try to reorganize the data, it is helpful to avoid having dependencies on large composite data structures, especially if only a fraction of the data is actually used. This change replaces the entire `Update` object as an input by only the x-prime vector, the only part of the `Update` object actually used.
+
+* **[RFC] Replace functionality of `Update` by `MicroState`** [a20eb04](https://github.com/ptmerz/gromacs/commit/a20eb04c590ddb52a5172f8d1307df27e5c50c97)
+
+  The `Update` class is a bit of a "catch-all" class for different concepts related to the update phase. The concept of a catch-all class is not fitting to an approach where data is distributed to be owned by their respective algorithm objects. The current integrator framework needs only one part of the `Update` class, the x-prime vector. This change transfers this to the MicroState.
+
+  Ideally, the objects would keep copies of data they need privately (e.g., the constrain algorithm keeps a reference position if needed). The concept of the x-prime vector is, however, deeply incorporated in the update algorithms, so it might be worth to keep this as a part of the MicroState.
+
+### Explore scheduler approach
+
+The new integrator framework as described above is arranged in elements, which register a run function, which in turn is repeatedly called by a loop.  There is the possibility to register run functions in different levels of nested loops to express that not all elements have to run at the same frequency. The scheduler approach takes a different approach to this, by querying elements for every step separately whether they want to run a function. This can be pre-computed - currently, run functions for all steps between neighbor-searches are requested at once, and then ran. This is explored in branch [scheduler_v1](https://github.com/ptmerz/gromacs/tree/scheduler_v1).
+
+* **[RFC] Scheduler approach** [7a21ae2](https://github.com/gromacs/gromacs/commit/7a21ae28eeed633d6838e10b7941f88199a3baa5)
+  This change explores the possibility to express the integrator in a scheduled way - i.e., the needed run methods are precomputed for several steps, and then ran. Currently, this is arranged around the neighbor searching steps - at each NS step (+ domdec, if needed), all steps until the next NS step are precomputed.
 
 ## Data at a quasi-global level
 This lists data that is currently global to the elements (local at runner or integrator level). As the integrator is owned by the runner, and the elements are owned by the integrator, the risk of dependencies on out-of-scope data is somewhat reduced. We should still try to localize at least some of this data.

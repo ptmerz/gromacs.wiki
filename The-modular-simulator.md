@@ -43,3 +43,43 @@ Some elements might require computations by other elements. If for example, the 
 
 ### Example 2: A new checkpointing approach
 ![](https://github.com/ptmerz/dummy/blob/master/Checkpoint.png)
+
+## Approach
+The approach chosen is:
+  - Develop new approach on a reduced set of functionality (first, only NVE MD, then add thermostatting, barostatting, ...)
+  - Start from a stripped down version of do_md() named do_simple_md()
+  - Use feature flag to run do_simple_md() instead of do_md() [currently, I just hacked inputrec->userint1 - to be changed to something more elegant!]
+  - Require equivalence of new version and legacy do_md() for chosen test cases through all changes
+  - Implement required elements one-by-one, replacing the respective functionality in do_simple_md()
+  - Once all required elements were implemented, assemble an integrator following the new framework, still requiring equivalence
+  - Work on elements to reduce the grade of data sharing
+
+### Acceptance tests and further plans
+
+Acceptance tests before this can be made default code path (as defined with Mark Jan 2019)
+* End-to-end tests pass on both do_md and the new loop in Jenkins pre- and post-submit matrices
+* Physical validation cases pass on the new loop
+* Performance on different sized benchmark cases, x86 CPU-only and NVIDIA GPU are at most 1% slower (collaborate with core KTH team on defining and automating the range of cases, because that is needed also for e.g. the pure-GPU implementations planned for GROMACS 2020)
+
+We will want to add support for 
+* FEP
+* Pulling
+* Multi-rank, multi-node, multi-GPU runs
+
+We will probably not prioritize support for (and might consider removing from do_md for GROMACS 2020)
+* Simulated annealing
+* REMD
+* Simulated tempering
+* Multi-sim
+* Membrane embedding
+* qm/mm
+* FEP lambda vectors
+* Fancy mdp options for FEP output
+* MTTK
+* Shell particles
+* Essential dynamics
+* Enforced rotation
+* Constant acceleration groups
+* Ensemble-averaged restraints
+* Time-averaged restraints
+* Freeze, deform, cos-acceleration

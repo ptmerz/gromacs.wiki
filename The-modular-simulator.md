@@ -39,4 +39,7 @@ Some elements might require computations by other elements. If for example, the 
 * Metadata allows for contract-based design and easier debugging
 
 ### Example 1: A replacement for `compute_globals`
-![](https://github.com/ptmerz/dummy/blob/master/AccumulateGlobals.pdf)
+![](https://github.com/ptmerz/dummy/blob/master/AccumulateGlobals.png)
+
+### Example 2: A new checkpointing approach
+![](https://github.com/ptmerz/dummy/blob/master/Checkpoint.png)

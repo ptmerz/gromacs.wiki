@@ -134,7 +134,7 @@ This change encapsulates domain decomposition and PME load balancing
 * [Iae8d666e](https://gerrit.gromacs.org/q/Iae8d666e1c38b5a817d7ef2018adb13567d4760b,n,z) Constraint element  
 This change encapsulates the current implementation of constraints
 * [Id1a22892](https://gerrit.gromacs.org/q/Id1a22892c2dcf2f30127a9fd780b89d4c860640f,n,z) Coordinate Propagators  
-A draft for a new propagator implementation, allows to have performance comparable to the current update elements while keeping easily reordable single instructions.
+A draft for a new propagator implementation, allows to have performance comparable to the current update elements while keeping easily reordable single instructions. See [[Propagation decomposition]] for details on the chosen approach.
 
 ## Part 3 - Piecing it all together
 * [Ic58a18a3](https://gerrit.gromacs.org/q/Ic58a18a374ff0ec5a47d0853c514e439ba1a45a3,n,z) CompositeSimulatorElement  

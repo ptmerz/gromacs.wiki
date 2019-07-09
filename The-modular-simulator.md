@@ -89,3 +89,73 @@ We will probably not prioritize support for (and might consider removing from do
   * Ensemble-averaged restraints
   * Time-averaged restraints
   * Freeze, deform, cos-acceleration
+
+# Gerrit changes
+## Part 1 - Preparation
+
+The first few commits make (small) changes to the legacy approach, such as adding `const` qualifiers where possible or reducing the dependency on large data structures such as t_state, to facilitate changes further down the relation chain:
+
+* ~[I3ad39050](https://gerrit.gromacs.org/q/I3ad39050bfd5d7bb0792f3b158bad0817907e029,n,z): Remove dependence of mdoutf_write_to_trajectory_files on global top~ (merged)
+* ~[Id9a501a3](https://gerrit.gromacs.org/q/Id9a501a37bafb4ac25ef6157429d6fb5cb1ff098,n,z): Make global topology constant in trajectory writing~ (merged)
+* [I3c168bf1](https://gerrit.gromacs.org/q/I3c168bf185c6bb746c07d2bb10ff0bf6782c05cf,n,z): Const qualifier for forces in update_coords
+* [Id9e93c12](https://gerrit.gromacs.org/q/Id9e93c1254634e45fd0ef4f951a74670deae8607,n,z): Added trivial const qualifier to relax_shell_flexcon()
+* [Iec3d0aea](https://gerrit.gromacs.org/q/Iec3d0aea7462325963341b1d192cff697b764a7c,n,z): Make relax_shell_flexcon independent of t_state
+* [If913656f](https://gerrit.gromacs.org/q/If913656fe9bf07567a29f68592402bb5ff17fc52,n,z): Remove dependence of compute_globals on t_state
+* [I7345e987](https://gerrit.gromacs.org/q/I7345e987e91051c9688cb2e8a96026682f025b6b,n,z): Get rid of clang-tidy warning in do_md/rerun/mimic
+
+Then, preparations are made to allow having more than one `Simulator` object being used - the current `Simulator` class is renamed, a base class and a builder are introduced, and a test to compare equivalent simulator implementations is added:
+* [Iaa5cca33](https://gerrit.gromacs.org/q/Iaa5cca332130b8324e11206e2044af799a52f9c0,n,z): Rename Simulator to LegacySimulator
+* [I6afa478e](https://gerrit.gromacs.org/q/I6afa478e4d01f6d52b2ed7689acea51a0f69ad5c,n,z): Introduce Simulator base class
+* [Ib51a481c](https://gerrit.gromacs.org/q/Ib51a481ccc5019c4e916165102c808e7553cc539,n,z): Introduce SimulatorBuilder
+* [I5a36ce0c](https://gerrit.gromacs.org/q/I5a36ce0c488ba4baf65ad4a137c6d1ea75fa6e60,n,z): Added Simulator comparison test
+
+Finally, the ownership of the kinetic energy object is moved to match the general energy object:
+* [I995d1465](https://gerrit.gromacs.org/q/I995d14652dae25bcbcaa0a75437382a053e76f74,n,z): Move ownership of kinetic energy object to ISimulator  
+This change could happen earlier in the relation chain, but would require some refactoring to do so.
+
+## Part 2 - Implement elements of the modular simulator
+
+* [Iaae1e205](https://gerrit.gromacs.org/q/Iaae1e20581df464090979da9b05d04829f267300,n,z) Introduce the main modular Simulator interfaces  
+The elements taking part in the modular simulator are either _signallers_ or _elements_.
+* [If2153923](https://gerrit.gromacs.org/q/If2153923dd9421288ad57337c7255000bb7c1d91,n,z) Introduce Signallers  
+Signallers replace the code-branching via booleans (e.g. bNS, do_ene, bCalcEner, etc)
+* [I1a1f66f1](https://gerrit.gromacs.org/q/I1a1f66f1efe63c791ef3fe51ce2f99da3367adca,n,z) Introduce MicroState  
+New data structure 1: The MicroState replaces the t_state structure.
+* [Ie04b995f](https://gerrit.gromacs.org/q/Ie04b995fc34801967427825bb2842411a448a677,n,z) Energy element  
+New data structure 2: The energy element is responsible for all energy-related data
+* [I1be44427](https://gerrit.gromacs.org/q/I1be444270e79cf1391f5a228c8ce3a9934d92701,n,z) Topology  
+New data structure 3: The topology object is offers access to the topology to its clients
+* [I0923ddfc](https://gerrit.gromacs.org/q/I0923ddfc9f8f477b8920d212bcbdcf641075f80b,n,z) ComputeGlobalsElement  
+This element encapsulates the calls to `compute_globals`
+* [I35f310da](https://gerrit.gromacs.org/q/I35f310daed6355dc9ea6b574d855929ec2fee6fe,n,z) ForceElement and ShellFCElement  
+These elements encapsulate the calls to do_force and relax_shell_flexcon
+* [I89e40068](https://gerrit.gromacs.org/q/I89e4006809ac74785205c549781a90b2d8233688,n,z) Domain decomposition and PME load balancing  
+This change encapsulates domain decomposition and PME load balancing
+* [Iae8d666e](https://gerrit.gromacs.org/q/Iae8d666e1c38b5a817d7ef2018adb13567d4760b,n,z) Constraint element  
+This change encapsulates the current implementation of constraints
+* [Id1a22892](https://gerrit.gromacs.org/q/Id1a22892c2dcf2f30127a9fd780b89d4c860640f,n,z) Coordinate Propagators  
+A draft for a new propagator implementation, allows to have performance comparable to the current update elements while keeping easily reordable single instructions.
+
+## Part 3 - Piecing it all together
+* [Ic58a18a3](https://gerrit.gromacs.org/q/Ic58a18a374ff0ec5a47d0853c514e439ba1a45a3,n,z) CompositeSimulatorElement  
+This element allows to have a list of elements behave as a single one. This simplifies building algorithms.
+* [Iefc9a0c7](https://gerrit.gromacs.org/q/Iefc9a0c729223cc5da0b500f0b410027c14d1f68,n,z) Introduce the modular simulator  
+The change that uses all the previously introduced elements to deliver a working prototype of a leap-frog and velocity-verlet NVE MD. The results are tested to be equivalent to the legacy `do_md` implementation.
+
+## Part 4 - Extending functionality
+* Add stochastic thermostat. 
+The Ornstein–Uhlenbeck operator effectively thermostats the system. It is especially simple as it is not relying on the current temperature, i.e. not requiring global communication.
+* Monte-Carlo barostat.  
+The MC barostat performs a constant-pressure simulation by periodically attempting to scale the box of the system.
+
+# Validation
+TODO: Add plots
+* The NVE simulator passes the integrator test in physical validation
+* The thermostat and the MC barostat pass the ensemble tests of physical validation
+* The NVE simulator's performance is nearly identical to the legacy do_md implementation (todo: upload gmxbenchmark results as shown [here](https://htmlpreview.github.io/?https://github.com/ptmerz/gmxbenchmark/blob/master/examples/analysis.html))
+* The new simulator and NVE `do_md` are equivalent to numerical precision for the current test cases (Argon & water, single core / 2 OMP threads / 2 MPI cores)  
+TODO: Add better test coverage to ensure equivalence - other constraint algorithms, shells / flex constraints, other parallelization schemes, GPU
+
+# Next steps
+* Add other thermo- / barostats
+* Add checkpointing

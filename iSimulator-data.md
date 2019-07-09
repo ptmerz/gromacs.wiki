@@ -73,4 +73,4 @@ Data access added to the simulator interface during modular simulator series of 
         //! Kinetic energy data.
         gmx_ekindata_t                     *ekind;
 ```
-* Instead of creating the `gmx_ekindata_t` object in `do_md`, `do_rerun`, and `do_mimic` separately, the creation (and ownership) was moved to the runner.
+* Instead of creating the `gmx_ekindata_t` object in `do_md`, `do_rerun`, and `do_mimic` separately, the creation (and ownership) was moved to the runner in [I995d1465](https://gerrit.gromacs.org/q/I995d14652dae25bcbcaa0a75437382a053e76f74,n,z).

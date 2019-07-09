@@ -39,35 +39,38 @@ Some elements might require computations by other elements. If for example, the 
   * Metadata allows for contract-based design and easier debugging
 
 ### Example 1: A replacement for `compute_globals`
+A gerrit change explores this approach ([I44a7193c](https://gerrit.gromacs.org/q/I44a7193cc5492e3d6b37b896e16c6b438d2e28cc,n,z)), but it is not currently part of the new simulator approach list of commits.
 ![](https://github.com/ptmerz/dummy/blob/master/AccumulateGlobals.png)
 
 ### Example 2: A new checkpointing approach
+A gerrit change explores this approach ([I28c5cd01](https://gerrit.gromacs.org/q/I28c5cd01a43bd1a452cc5e4bd4b3291a506fcb0c,n,z)), but it is not currently part of the new simulator approach list of commits - the new simulator approach does not read / write checkpoints for now.
 ![](https://github.com/ptmerz/dummy/blob/master/Checkpoint.png)
 
 ## Approach
 The approach chosen is:
   * Develop new approach on a reduced set of functionality (first, only NVE MD, then add thermostatting, barostatting, ...)
-  * Start from a stripped down version of do_md() named do_simple_md()
-  * Use feature flag to run do_simple_md() instead of do_md()
-  * Require equivalence of new version and legacy do_md() for chosen test cases through all changes
-  * Implement required elements one-by-one, replacing the respective functionality in do_simple_md()
+  * Start from a stripped down version `of do_md()` named `do_simple_md()`
+  * Use feature flag to run `do_simple_md()` instead of `do_md()`
+  * Require equivalence of new version and legacy `do_md()` for chosen test cases through all changes
+  * Implement required elements one-by-one, replacing the respective functionality in `do_simple_md()`
   * Once all required elements were implemented, assemble an integrator following the new framework, still requiring equivalence
-  * Work on elements to reduce the grade of data sharing
+  * Remove `do_simple_md()`
 
 *Note:* `do_simple_md()` is only used as a developing tool. As it is never intended to make its way into the GROMACS code, the commits staged for inclusion in GROMACS will not contain it. This means that there will be some commits containing code which is not immediately used, but can be understood seeing the working prototype.
 
 ### Acceptance tests and further plans
 
 Acceptance tests before this can be made default code path (as defined with Mark Jan 2019)
-  * End-to-end tests pass on both do_md and the new loop in Jenkins pre- and post-submit matrices
+  * End-to-end tests pass on both `do_md` and the new loop in Jenkins pre- and post-submit matrices
   * Physical validation cases pass on the new loop
-  * Performance on different sized benchmark cases, x86 CPU-only and NVIDIA GPU are at most 1% slower (collaborate with core KTH team on defining and automating the range of cases, because that is needed also for e.g. the pure-GPU implementations planned for GROMACS 2020)
+  * Performance on different sized benchmark cases, x86 CPU-only and NVIDIA GPU are at most 1% slower (collaborate with core KTH team on defining and automating the range of cases, because that is needed also for e.g. the pure-GPU implementations planned for GROMACS 2020) → _Update:_ Pascal developed https://github.com/ptmerz/gmxbenchmark to this purpose.
 
 After the NVE MD bare minimum, we will want to add support for 
   * Thermo- / barostats
   * FEP
   * Pulling
   * Multi-rank, multi-node, multi-GPU runs
+  * Checkpointing
 
 We will probably not prioritize support for (and might consider removing from do_md for GROMACS 2020)
   * Simulated annealing
